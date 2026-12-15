@@ -14,17 +14,20 @@ Both are already solved: every entry point accepts `--headless`, and the workflo
 
 ```
 .github/workflows/
-├── agents.yml         ← runs on push + PR (Python + TypeScript jobs in parallel)
+├── agents.yml         ← runs on push + PR (free checks, then the Python + TypeScript suites)
 └── agents-smoke.yml   ← manual dispatch; matrix across all single-agent modules
 ```
 
 ### `agents.yml` — main workflow
 
-Triggers on every push to `main` and every PR targeting `main`. Runs the Module 06 full framework in two parallel jobs.
+Triggers on every push to `main` and every PR targeting `main`. Free checks run first: Python compiles, TypeScript type-checks, and `tests/test_model_free.py` tests the judges, the Vibium tools and the report scripts. If the `ANTHROPIC_API_KEY` secret is set, the Module 06 full framework then runs in two parallel jobs. Without the secret those two jobs are skipped, and a notice on the run says so.
 
 ```
 push / pull_request
         │
+        checks job: compile, type-check, model-free tests
+        │
+        │   only if ANTHROPIC_API_KEY is set
         ├── python job
         │     install → playwright install → run.py --headless → step summary → upload
         │
@@ -99,19 +102,19 @@ In your GitHub repo: **Settings → Secrets and variables → Actions → New re
 
 **Settings → Branches → Add branch ruleset**
 - Apply to: `main`
-- Required status checks: `python (Module 06)`, `typescript (Module 06)`
+- Required status checks: `Checks (no API key)`, `Python (Module 06)`, `TypeScript (Module 06)`
 
-PRs can no longer merge if the agent tests fail.
+PRs can no longer merge if the checks fail. GitHub counts a skipped job as passing, so a run without the API key does not test the agents.
 
-### 3. Commit a lock file
+### 3. Commit the lock file
 
-The TypeScript job uses `npm install` but benefits from a lock file for reproducible builds:
+The TypeScript jobs use `npm ci` and cache by lock file, so both fail without one. Commit it again whenever dependencies change:
 
 ```bash
 cd 06-full-framework/typescript
 npm install          # generates package-lock.json
 git add package-lock.json
-git commit -m "add lock file for CI"
+git commit -m "update lock file"
 ```
 
 ## Files
@@ -143,8 +146,8 @@ jobs:
       run:
         working-directory: 06-full-framework/python
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: "3.11", cache: pip }
       - run: pip install -r requirements.txt
       - run: playwright install chromium --with-deps
@@ -153,7 +156,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       - run: python ../../07-ci-cd/scripts/step-summary.py report.json >> $GITHUB_STEP_SUMMARY
         if: always()                               # ← runs even on failure
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()                               # ← artifact even on failure
         with:
           name: report-python

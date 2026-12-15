@@ -2,6 +2,11 @@
 const fs = require("fs");
 
 const path = process.argv[2] ?? "report.json";
+if (!fs.existsSync(path)) {
+  console.log("## ⚠️ No report\n\nThe suite stopped before it wrote `report.json`. See the run step.");
+  process.exit(0);
+}
+
 const report = JSON.parse(fs.readFileSync(path, "utf-8"));
 const s = report.summary;
 

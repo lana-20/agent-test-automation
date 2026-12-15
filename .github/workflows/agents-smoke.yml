@@ -3,6 +3,9 @@ name: Smoke — single-agent runners
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 # Run the three single-agent implementations against the same TodoMVC task
 # in parallel to confirm all drivers still work after dependency updates.
 jobs:
@@ -29,7 +32,7 @@ jobs:
           - name: Selenium BiDi Chrome (Python)
             dir: 04-single-agent-selenium-bidi/python
             lang: python
-            run: python run.py chrome
+            run: python run.py chrome --headless
 
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
@@ -38,19 +41,21 @@ jobs:
         working-directory: ${{ matrix.dir }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: matrix.lang == 'python'
         with:
           python-version: "3.11"
           cache: pip
+          cache-dependency-path: ${{ matrix.dir }}/requirements.txt
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: matrix.lang == 'node'
         with:
-          node-version: "20"
+          node-version: "24"
           cache: npm
+          cache-dependency-path: ${{ matrix.dir }}/package-lock.json
 
       - name: Install Python dependencies
         if: matrix.lang == 'python'
@@ -58,15 +63,12 @@ jobs:
 
       - name: Install Node dependencies
         if: matrix.lang == 'node'
-        run: npm install
+        run: npm ci
 
-      - name: Install browser
-        run: |
-          if [ "${{ matrix.lang }}" = "python" ]; then
-            playwright install chromium --with-deps 2>/dev/null || true
-          else
-            npx playwright install chromium --with-deps
-          fi
+      # Vibium downloads its own Chrome; Selenium uses the one on the runner.
+      - name: Install Chromium
+        if: startsWith(matrix.name, 'Playwright')
+        run: ${{ matrix.lang == 'node' && 'npx ' || '' }}playwright install chromium --with-deps
 
       - name: Run
         run: ${{ matrix.run }}

@@ -103,13 +103,13 @@ export async function getPageTitle(page: Page): Promise<string> {
 }
 
 export async function getCurrentUrl(page: Page): Promise<string> {
-  return page.url;
+  return page.url();
 }
 
 export async function screenshot(page: Page, filename: string): Promise<string> {
   fs.mkdirSync("screenshots", { recursive: true });
   const filePath = path.join("screenshots", filename);
-  await page.capture.screenshot({ path: filePath });
+  fs.writeFileSync(filePath, await page.screenshot());
   return `Screenshot saved: ${filePath}`;
 }
 

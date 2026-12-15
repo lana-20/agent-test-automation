@@ -17,4 +17,9 @@ Go to https://demo.playwright.dev/todomvc and test the core todo workflow:
 Take a screenshot after steps 2, 4, and 7.
 `;
 
-run(TASK, false).catch(console.error);
+const headless = process.argv.includes("--headless");
+
+run(TASK, headless).catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});

@@ -25,9 +25,9 @@ function buildDriver(browser: string, headless: boolean): WebDriver {
   prefs.setLevel(logging.Type.BROWSER, logging.Level.ALL);
 
   if (browser === "chrome") {
-    const options = new chrome.Options()
-      .windowSize({ width: 1280, height: 800 })
-      .setLoggingPrefs(prefs);
+    const options = new chrome.Options();
+    options.windowSize({ width: 1280, height: 800 });
+    options.setLoggingPrefs(prefs);
     if (headless) options.addArguments("--headless=new");
     return new Builder().forBrowser("chrome").setChromeOptions(options).build();
   }

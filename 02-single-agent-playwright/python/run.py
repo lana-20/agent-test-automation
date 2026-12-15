@@ -1,3 +1,4 @@
+import sys
 from dotenv import load_dotenv
 from agent import run
 
@@ -18,4 +19,4 @@ Take a screenshot after steps 2, 4, and 7.
 """
 
 if __name__ == "__main__":
-    run(task=TASK, headless=False)
+    run(task=TASK, headless="--headless" in sys.argv)

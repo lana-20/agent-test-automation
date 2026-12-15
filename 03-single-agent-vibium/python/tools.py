@@ -14,7 +14,7 @@ def find_element(page: Page, role: str | None = None, text: str | None = None) -
     if text:
         query["text"] = text
     try:
-        page.find(query)
+        page.find(**query)
         return f"Found element — role={role}, text={text}"
     except Exception:
         return f"Not found — role={role}, text={text}"
@@ -34,7 +34,7 @@ def click(
             query["role"] = role
         if text:
             query["text"] = text
-        page.find(query).click()
+        page.find(**query).click()
     return "Clicked"
 
 
@@ -48,9 +48,9 @@ def fill(
     if selector:
         page.find(selector).fill(value)
     elif label:
-        page.find({"role": "textbox", "text": label}).fill(value)
+        page.find(role="textbox", text=label).fill(value)
     elif placeholder:
-        page.find({"placeholder": placeholder}).fill(value)
+        page.find(placeholder=placeholder).fill(value)
     return f"Filled with: {value}"
 
 
@@ -75,9 +75,9 @@ def assert_visible(
         query: dict = {"role": role}
         if text:
             query["text"] = text
-        el = page.find(query)
+        el = page.find(**query)
     else:
-        el = page.find({"text": text})
+        el = page.find(text=text)
     if not el.is_visible():
         raise AssertionError(f"Element not visible — text={text}, role={role}")
     return f"PASS: visible — text={text}, role={role}, selector={selector}"
@@ -89,8 +89,7 @@ def assert_not_visible(
     selector: str | None = None,
 ) -> str:
     try:
-        query = selector if selector else {"text": text}
-        el = page.find(query)
+        el = page.find(selector) if selector else page.find(text=text)
         if el.is_visible():
             raise AssertionError(f"Element is still visible — text={text}")
     except Exception as e:

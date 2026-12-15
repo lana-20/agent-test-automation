@@ -21,4 +21,9 @@ Take a screenshot after steps 2, 4, and 7.
 // Set BROWSER=firefox before running to test on Firefox:  npm run start:firefox
 const browser = process.env.BROWSER ?? "chrome";
 
-run(TASK, browser, false).catch(console.error);
+const headless = process.argv.includes("--headless");
+
+run(TASK, browser, headless).catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});

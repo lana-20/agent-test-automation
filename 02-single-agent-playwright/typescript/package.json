@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "scripts": {
     "start": "npx ts-node src/index.ts",
+    "start:headless": "npx ts-node src/index.ts --headless",
     "build": "tsc"
   },
   "dependencies": {

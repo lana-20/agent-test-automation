@@ -147,7 +147,7 @@ def _locate(page: Page, selector: str | None, role: str | None, text: str | None
         query["role"] = role
     if text:
         query["text"] = text
-    return page.find(query)
+    return page.find(**query)
 
 
 def dispatch(name: str, inputs: dict, page: Page) -> str:
@@ -168,9 +168,9 @@ def dispatch(name: str, inputs: dict, page: Page) -> str:
 
         if name == "fill":
             label, value = inputs["label"], inputs["value"]
-            el = page.find({"role": "textbox", "text": label})
+            el = page.find(role="textbox", text=label)
             if not el:
-                el = page.find({"placeholder": label})
+                el = page.find(placeholder=label)
             el.fill(value)
             return f"Filled '{label}' with '{value}'"
 

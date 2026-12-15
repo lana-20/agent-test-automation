@@ -5,20 +5,71 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
+  # ── Free checks: no API key, no browser ─────────────────────────────────────
+  checks:
+    name: Checks (no API key)
+    runs-on: ubuntu-latest
+    outputs:
+      has_key: ${{ steps.key.outputs.has_key }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: "*/typescript/package-lock.json"
+
+      - name: Compile every Python module
+        run: python -m compileall -q 0*/python 0*/vibium 07-ci-cd/scripts
+
+      - name: Test the judges, Vibium tools and report scripts
+        run: python tests/test_model_free.py
+
+      - name: Type-check every TypeScript module
+        run: |
+          for config in 0*/typescript/tsconfig.json; do
+            dir=$(dirname "$config")
+            echo "== $dir"
+            (cd "$dir" && npm ci --ignore-scripts --no-audit --no-fund && npx tsc --noEmit --skipLibCheck)
+          done
+
+      - name: Look for the API key
+        id: key
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$ANTHROPIC_API_KEY" ]; then
+            echo "has_key=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_key=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::ANTHROPIC_API_KEY is not set, so the agent suites were skipped. Only the free checks ran."
+          fi
+
   # ── Python ──────────────────────────────────────────────────────────────────
   python:
     name: Python (Module 06)
+    needs: checks
+    if: needs.checks.outputs.has_key == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: 06-full-framework/python
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: pip
@@ -37,10 +88,10 @@ jobs:
 
       - name: Write step summary
         if: always()
-        run: python ../../07-ci-cd/scripts/step-summary.py report.json >> $GITHUB_STEP_SUMMARY
+        run: python ../../07-ci-cd/scripts/step-summary.py report.json >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload reports
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: report-python
@@ -51,22 +102,24 @@ jobs:
   # ── TypeScript ──────────────────────────────────────────────────────────────
   typescript:
     name: TypeScript (Module 06)
+    needs: checks
+    if: needs.checks.outputs.has_key == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: 06-full-framework/typescript
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version: "24"
           cache: npm
           cache-dependency-path: 06-full-framework/typescript/package-lock.json
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Install Chromium
         run: npx playwright install chromium --with-deps
@@ -78,10 +131,10 @@ jobs:
 
       - name: Write step summary
         if: always()
-        run: node ../../07-ci-cd/scripts/step-summary.js report.json >> $GITHUB_STEP_SUMMARY
+        run: node ../../07-ci-cd/scripts/step-summary.js report.json >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload reports
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: report-typescript

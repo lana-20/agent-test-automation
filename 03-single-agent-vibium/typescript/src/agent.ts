@@ -71,7 +71,7 @@ export async function run(task: string, headless = false): Promise<StepLog[]> {
       if (response.stop_reason === "end_turn") break;
     }
   } finally {
-    await bro.close();
+    await bro.stop();
   }
 
   return log;

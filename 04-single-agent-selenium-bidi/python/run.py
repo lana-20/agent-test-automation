@@ -22,5 +22,6 @@ Take a screenshot after steps 2, 4, and 7.
 if __name__ == "__main__":
     # Pass 'firefox' as first arg to run on Firefox instead of Chrome.
     # Example: python run.py firefox
-    browser = sys.argv[1] if len(sys.argv) > 1 else "chrome"
-    run(task=TASK, browser=browser, headless=False)
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    browser = args[0] if args else "chrome"
+    run(task=TASK, browser=browser, headless="--headless" in sys.argv)

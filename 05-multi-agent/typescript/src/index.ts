@@ -39,4 +39,7 @@ async function main() {
   if (report.failed > 0) process.exit(1);
 }
 
-main().catch(console.error);
+main().catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});

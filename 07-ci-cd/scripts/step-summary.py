@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
 """Read report.json and print a GitHub Actions step summary (Markdown)."""
 import json
+import os
 import sys
 
 path = sys.argv[1] if len(sys.argv) > 1 else "report.json"
 
-with open(path) as f:
+if not os.path.exists(path):
+    print("## ⚠️ No report\n\nThe suite stopped before it wrote `report.json`. See the run step.")
+    sys.exit(0)
+
+with open(path, encoding="utf-8") as f:
     report = json.load(f)
 
 summary = report["summary"]
