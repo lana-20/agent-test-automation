@@ -44,3 +44,8 @@ npm start
 - Course page: [daisyladybug.com/courses/agent-test-automation](https://daisyladybug.com/courses/agent-test-automation)
 - YouTube playlist: coming soon
 - Udemy: coming soon
+
+## License
+
+- **Code:** [MIT](LICENSE). Use it however you like, including the samples in the lessons.
+- **Lessons:** [all rights reserved](LICENSE-LESSONS.md). Read them and learn from them, but please ask before you republish them.
