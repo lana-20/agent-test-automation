@@ -5,7 +5,9 @@ description: Build and publish the "Agent-Driven Test Automation" video course �
 
 # Agent-Driven Test Automation — Course Build
 
-Build and maintain a progressive video course on AI-powered test agents. Published on YouTube, Udemy, and `daisyladybug.com/courses/agent-test-automation/`.
+Build and maintain a progressive video course on AI-powered test agents. The landing page is `daisyladybug.com/courses/agent-test-automation/`.
+
+**Status (2026-12-27): in the making.** The site says so on the homepage, the course page and the course cards. The slides and code are free to use today. When the course is finished, change the wording in `~/dlb-garden`: `courses.py`, the card label in `build_courses.py`, and `page.html`.
 
 ---
 
@@ -15,7 +17,7 @@ Build and maintain a progressive video course on AI-powered test agents. Publish
 |----------|----------|
 | Local repo | `~/agent-test-automation/` |
 | GitHub | `https://github.com/lana-20/agent-test-automation` |
-| Landing page (local) | `~/Desktop/daisyladybug/courses/agent-test-automation/index.html` |
+| Landing page (source) | `~/dlb-garden/courses.py`, built with `python3 build_courses.py` |
 | Landing page (live) | `https://www.daisyladybug.com/courses/agent-test-automation/` |
 | Slides (local) | `~/agent-test-automation/slides/` (also copied to `~/Desktop/daisyladybug/courses/agent-test-automation/slides/`) |
 | S3 bucket | `s3://www.daisyladybug.com/` |
@@ -411,12 +413,12 @@ When asked to build the next module:
 3. Write all Python files first, then TypeScript equivalents
 4. Replace the stub README with the full module README
 5. Update root `README.md`: change that module's status from `🚧` to `✅`
-6. Update the landing page: change module card class `soon` → `available`, badge text `Coming soon` → `Available`, add `module-link` with GitHub URL, add `Slides →` secondary link pointing to `./slides/NN-name.html`
-7. Update banner count if it changed
+6. Update the landing page: edit `AGENTS` in `~/dlb-garden/courses.py`
+7. Rebuild it with `build_courses.py`. MUST NOT hand-edit the built HTML
 8. Commit to GitHub, push
 9. Deploy landing page and slides:
    ```bash
-   aws s3 cp ~/Desktop/daisyladybug/courses/agent-test-automation/index.html \
+   aws s3 cp ~/dlb-garden/site/courses/agent-test-automation/index.html \
      s3://www.daisyladybug.com/courses/agent-test-automation/index.html \
      --content-type text/html
    aws s3 sync ~/Desktop/daisyladybug/courses/agent-test-automation/slides/ \
@@ -431,6 +433,9 @@ When asked to build the next module:
 ---
 
 ## Landing page structure
+
+This section describes the page before the December 2026 redesign. The current page is built from `~/dlb-garden`.
+
 
 File: `~/Desktop/daisyladybug/courses/agent-test-automation/index.html`
 
